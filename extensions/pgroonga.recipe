@@ -1,0 +1,19 @@
+# PGroonga - full-text search index AM, notably for languages tsearch handles badly.
+# Zulip uses it.
+#
+# NOT WORKING. Alpine does not package groonga, so it has to be built from source,
+# and groonga 15.0.9 does not build under musl:
+#
+#   ../libtool: cd: line 5326: can't cd to lib: No such file or directory
+#   make[4]: *** [Makefile:1031: libgroonga.la] Error 1
+#
+# groonga's configure succeeds; its libtool is what breaks. The options are to
+# carry a patched groonga, to build it with cmake instead of autotools, or to move
+# the base image off musl. All three are larger decisions than a recipe, so this is
+# left recorded rather than half-solved.
+NAME=pgroonga
+SOURCE=https://github.com/pgroonga/pgroonga.git
+REF_DEFAULT=4.0.8
+BUILD_DEPS="build-base git cmake pkgconf msgpack-c-dev zlib-dev xxhash-dev curl"
+RUNTIME_DEPS="msgpack-c zlib xxhash"
+BUILD='curl -fsSL https://packages.groonga.org/source/groonga/groonga-15.0.9.tar.gz | tar xz -C /tmp && cd /tmp/groonga-15.0.9 && ./configure --prefix=/usr/local --disable-document --without-mecab >/dev/null && make -j$(nproc) >/dev/null && make install >/dev/null && cd /src && PKG_CONFIG_PATH=/usr/local/lib/pkgconfig make HAVE_MSGPACK=1 PG_CONFIG=$PG_CONFIG && PKG_CONFIG_PATH=/usr/local/lib/pkgconfig make install PG_CONFIG=$PG_CONFIG'

@@ -1,0 +1,6 @@
+# pgsodium - libsodium bindings and a server key. Part of the Supabase default set.
+NAME=pgsodium
+SOURCE=https://github.com/michelp/pgsodium.git
+REF_DEFAULT=v3.1.9
+BUILD_DEPS="build-base git libsodium-dev"
+RUNTIME_DEPS="libsodium"

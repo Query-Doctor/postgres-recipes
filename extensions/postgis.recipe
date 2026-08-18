@@ -1,0 +1,13 @@
+# postgis - geospatial types and GiST index support. The heaviest recipe here: it
+# links geos, proj and gdal, all of which are needed at run time as well.
+NAME=postgis
+SOURCE=https://github.com/postgis/postgis.git
+# Pinned by a two-sided constraint, not by "newest wins":
+#   3.5.2 does not compile on PG18 - an API it calls now returns void
+#   3.6.x requires GEOS >= 3.14, and alpine 3.20 ships GEOS 3.12.2
+# 3.5.7 is the version that satisfies both. Moving to 3.6 means moving the base
+# image forward first.
+REF_DEFAULT=3.5.7
+BUILD_DEPS="build-base bash git autoconf automake libtool geos-dev proj-dev gdal-dev libxml2-dev json-c-dev protobuf-c-dev pcre2-dev"
+RUNTIME_DEPS="geos proj gdal libxml2 json-c protobuf-c pcre2"
+BUILD='./autogen.sh && ./configure --with-pgconfig=$PG_CONFIG --without-raster && make -j$(nproc) && make install'

@@ -1,0 +1,8 @@
+# hypopg - hypothetical indexes. We must supply this one: no customer dump carries
+# it (598 hits across public repos), and Cloud SQL does not offer it at all, so a
+# customer's own database cannot be the source.
+NAME=hypopg
+SOURCE=https://github.com/HypoPG/hypopg.git
+REF_DEFAULT=1.4.2
+BUILD_DEPS="build-base git"
+PRELOAD=

@@ -1,0 +1,9 @@
+# pg_cron - in-database job scheduler. Requires preloading; it starts a background
+# worker at postmaster start and cannot be created without it.
+NAME=pg_cron
+SOURCE=https://github.com/citusdata/pg_cron.git
+REF_DEFAULT=v1.6.7
+BUILD_DEPS="build-base git"
+PRELOAD=pg_cron
+# pg_cron refuses to install unless this names the database it is created in.
+CONF="cron.database_name = 'postgres'"

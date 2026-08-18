@@ -1,0 +1,7 @@
+# pgvector - vector similarity search, HNSW and IVFFlat index AMs.
+NAME=vector
+SOURCE=https://github.com/pgvector/pgvector.git
+# 0.8.0 fails on PG18: vacuum_delay_point gained a parameter in 18.
+REF_DEFAULT=v0.8.6
+BUILD_DEPS="build-base git"
+PRELOAD=

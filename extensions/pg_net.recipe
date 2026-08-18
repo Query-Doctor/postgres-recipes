@@ -1,0 +1,7 @@
+# pg_net - async HTTP from SQL, via a background worker. Supabase ships it enabled.
+NAME=pg_net
+SOURCE=https://github.com/supabase/pg_net.git
+REF_DEFAULT=v0.20.5
+BUILD_DEPS="build-base git curl-dev"
+RUNTIME_DEPS="libcurl"
+PRELOAD=pg_net

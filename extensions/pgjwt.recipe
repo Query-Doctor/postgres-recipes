@@ -1,0 +1,7 @@
+# pgjwt - JWT sign/verify in SQL. Pure SQL on top of pgcrypto, no compiled object.
+# Supabase shipped it enabled on every project before PG17, so it turns up in dumps
+# far more often than its 627 public-repo hits suggest.
+NAME=pgjwt
+SOURCE=https://github.com/michelp/pgjwt.git
+REF_DEFAULT=master
+BUILD_DEPS="build-base git"

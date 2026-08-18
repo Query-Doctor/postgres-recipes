@@ -1,0 +1,25 @@
+# VectorChord - vector index AM, what Immich uses. Built with pgrx, so this is the
+# one recipe that needs a Rust toolchain rather than PGXS.
+#
+# pgrx selects the major through a cargo feature, hence $PG_MAJOR. cargo-pgrx must
+# match the pgrx version the crate pins, which is why it is installed --locked from
+# the checkout rather than at a version guessed here.
+NAME=vchord
+SOURCE=https://github.com/tensorchord/VectorChord.git
+REF_DEFAULT=1.1.1
+# vchord's control file requires pgvector; CREATE EXTENSION ... CASCADE cannot
+# conjure it, so the image needs both.
+REQUIRES=vector
+BUILD_DEPS="build-base git curl clang-dev llvm-dev pkgconf openssl-dev openssl-libs-static zlib-static"
+# Consequence of -crt-static below: the .so now links libgcc dynamically, which the
+# runtime image does not otherwise carry.
+RUNTIME_DEPS="libgcc"
+# rustup rather than apk: cargo-pgrx 0.17 uses let-chains, stabilised in Rust 1.88,
+# and the newest alpine (3.22) ships 1.87. The build stage is thrown away, so this
+# does not affect the runtime image.
+# -crt-static matters: rustup's musl toolchain links build scripts statically, and
+# a static binary cannot dlopen libclang, which pgrx's bindgen needs -
+#   "the libclang shared library could not be opened: Dynamic loading not supported"
+BUILD='export RUSTFLAGS="-C target-feature=-crt-static" && curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable && . $HOME/.cargo/env && cargo install cargo-pgrx --locked --version $(grep -m1 "^pgrx " Cargo.toml | sed -E "s/.*version = \"([^\"]+)\".*/\1/") && cargo pgrx init --pg$PG_MAJOR=$PG_CONFIG && cargo pgrx install --release --features pg$PG_MAJOR --pg-config $PG_CONFIG'
+# vchord refuses to load otherwise: "must be loaded via shared_preload_libraries".
+PRELOAD=vchord

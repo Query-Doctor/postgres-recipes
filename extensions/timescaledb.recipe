@@ -1,0 +1,17 @@
+# timescaledb - hypertables and continuous aggregates.
+#
+# Not PGXS: bootstraps with cmake, and builds into a build/ subdirectory. Must be
+# preloaded - the extension refuses to load otherwise, so it is the one extension
+# here that costs a postmaster restart rather than just a CREATE EXTENSION.
+NAME=timescaledb
+SOURCE=https://github.com/timescale/timescaledb.git
+REF_DEFAULT=2.25.2
+# The old fork workflow paired 2.16.1 with pg-14 and pg-16; keep those pinned where
+# the newer release dropped support for the major.
+REF_pg13=2.11.2
+REF_pg14=2.16.1
+REF_pg15=2.16.1
+REF_pg16=2.16.1
+BUILD_DEPS="build-base bash git cmake openssl-dev krb5-dev linux-headers"
+BUILD='./bootstrap -DREGRESS_CHECKS=OFF -DWARNINGS_AS_ERRORS=OFF -DPG_CONFIG=$PG_CONFIG && cd build && make -j$(nproc) && make install'
+PRELOAD=timescaledb
