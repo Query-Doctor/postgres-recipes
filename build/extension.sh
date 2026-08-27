@@ -95,9 +95,18 @@ DOCKERFILE
 
   # Not --quiet: when a recipe breaks in CI the compiler output is the whole
   # diagnostic, and suppressing it leaves a failure that says only "exit code 2".
+  #
+  # Teed rather than redirected, so the output reaches whoever is reading this
+  # script while the build runs. Compiling one extension can be twenty minutes
+  # — VectorChord's Rust toolchain on PG 14 was — and between `==> $ext $ref`
+  # and `built $out` a redirect leaves the reader nothing at all. Query
+  # Doctor's platform called such a build stalled 44 seconds before it
+  # succeeded (Query-Doctor/Site#4181). The log file stays: the failure tail
+  # below is the diagnostic, and it reads better collected than scrolled back
+  # to.
   if ! docker build --progress=plain \
        --build-context "pgsrc=docker-image://$TAG" \
-       -t "$out" "$WORK" > "$WORK/build.log" 2>&1; then
+       -t "$out" "$WORK" 2>&1 | tee "$WORK/build.log"; then
     echo "    $ext: BUILD FAILED"
     tail -40 "$WORK/build.log" | sed 's/^/      /'
     exit 1
